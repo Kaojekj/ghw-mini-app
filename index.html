@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data Saver for Gamers</title>
+  <meta name="description" content="Plan game updates around your mobile data bundle, your naira budget and NEPA's next power cut." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 11h4M8 9v4" />
+          <circle cx="15.5" cy="10.5" r="0.6" fill="currentColor" />
+          <circle cx="17.5" cy="12.5" r="0.6" fill="currentColor" />
+          <path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15.4A2.6 2.6 0 0 0 6.6 17l1.2-1.6a2 2 0 0 1 1.6-.8h5.2a2 2 0 0 1 1.6.8l1.2 1.6a2.6 2.6 0 0 0 4.6-1.6l-.7-6.8a4 4 0 0 0-4-3.6Z" />
+        </svg>
+      </span>
+      <div>
+        <h1>Data Saver for Gamers</h1>
+        <p class="tagline">Know which updates fit your bundle before the light goes.</p>
+      </div>
+    </div>
+    <button type="button" class="btn ghost" id="resetBtn">Reset example</button>
+  </header>
+
+  <main class="layout">
+    <!-- INPUTS -->
+    <section class="card inputs" aria-labelledby="bundleTitle">
+      <h2 id="bundleTitle"><span class="step">1</span> Your data bundle</h2>
+
+      <div class="field">
+        <label for="dataLeft">Data left in your bundle</label>
+        <div class="input-wrap">
+          <input type="number" id="dataLeft" min="0" step="0.1" inputmode="decimal" value="6.5" />
+          <span class="unit">GB</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="bundleSize">Bundle size when bought</label>
+          <div class="input-wrap">
+            <input type="number" id="bundleSize" min="0" step="0.1" inputmode="decimal" value="10" />
+            <span class="unit">GB</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bundleCost">What you paid for it</label>
+          <div class="input-wrap">
+            <span class="unit prefix">₦</span>
+            <input type="number" id="bundleCost" min="0" step="50" inputmode="decimal" value="4000" class="has-prefix" />
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2><span class="step">2</span> Your connection and NEPA</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="speed">Download speed</label>
+          <div class="input-wrap">
+            <input type="number" id="speed" min="0" step="0.5" inputmode="decimal" value="12" />
+            <span class="unit">Mbps</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="powerHours">Power left before NEPA <span class="hint">(your guess)</span></label>
+          <div class="input-wrap">
+            <input type="number" id="powerHours" min="0" step="0.25" inputmode="decimal" value="1.5" />
+            <span class="unit">hrs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2><span class="step">3</span> Game updates waiting</h2>
+      <ul class="updates" id="updatesList" aria-live="polite"></ul>
+
+      <form class="add-row" id="addForm" autocomplete="off" novalidate>
+        <input type="text" id="newName" placeholder="Game name" maxlength="40" aria-label="Game name" />
+        <div class="input-wrap small">
+          <input type="number" id="newSize" placeholder="Size" min="0" step="0.1" inputmode="decimal" aria-label="Update size in GB" />
+          <span class="unit">GB</span>
+        </div>
+        <button type="submit" class="btn primary" id="addBtn">Add</button>
+      </form>
+      <p class="form-error" id="addError" role="alert"></p>
+
+      <div class="presets" id="presets" aria-label="Quick add popular games">
+        <span class="presets-label">Quick add:</span>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="results" aria-labelledby="resultsTitle">
+      <h2 id="resultsTitle" class="sr-only">Results</h2>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Cost per GB</span>
+          <span class="stat-value" id="statCostPerGb">–</span>
+          <span class="stat-sub" id="statCostSub">of your bundle</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Updates that fit</span>
+          <span class="stat-value" id="statFit">–</span>
+          <span class="stat-sub" id="statFitSub">in your remaining data</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Data after downloads</span>
+          <span class="stat-value" id="statLeft">–</span>
+          <span class="stat-sub" id="statLeftSub">left for browsing</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>What fits?</h2>
+          <span class="pill" id="queuePill"></span>
+        </div>
+
+        <div class="meter" aria-hidden="true">
+          <div class="meter-bar" id="meterBar"></div>
+        </div>
+        <div class="meter-legend">
+          <span><i class="dot used"></i>Used by suggested downloads <b id="meterUsed">0 GB</b></span>
+          <span><i class="dot free"></i>Still free <b id="meterFree">0 GB</b></span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="plan">
+            <thead>
+              <tr>
+                <th>Game update</th>
+                <th class="num">Size</th>
+                <th class="num">Cost</th>
+                <th class="num">Time</th>
+                <th>Fits?</th>
+                <th>Before NEPA?</th>
+              </tr>
+            </thead>
+            <tbody id="planBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card nepa" id="nepaCard">
+        <div class="nepa-icon" aria-hidden="true">⚡</div>
+        <div>
+          <h2>NEPA estimator</h2>
+          <p id="nepaVerdict" class="verdict"></p>
+          <p id="nepaDetail" class="detail"></p>
+        </div>
+      </div>
+
+      <p class="footnote">
+        Estimates only. Download time assumes a steady speed and uses 1 GB = 1,000 MB. Real speeds drop at night,
+        and NEPA does not take requests.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built with Grok Build during MLH Global Hack Week: Open Source Week · MIT License
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
